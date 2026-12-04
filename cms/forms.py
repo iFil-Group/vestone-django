@@ -431,7 +431,11 @@ class ProductGroupForm(StyledModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["image"].label = "Zdjęcie kategorii"
-        self.fields["image"].help_text = "Kafelek na stronie /produkty/ oraz w sekcji produktów na stronie głównej."
+        self.fields["image"].help_text = (
+            "Kafelek na stronie /produkty/ oraz w sekcji produktów na stronie głównej. "
+            "Gdy w kategorii jest tylko 1 aktywny produkt, klik w zdjęcie otwiera od razu "
+            "kartę produktu (jak Piasek fugowy) — nie trzeba nic zaznaczać."
+        )
         self.fields["image"].widget.attrs.setdefault("accept", "image/*")
 
 

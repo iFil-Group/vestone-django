@@ -1,0 +1,12 @@
+{% load static %}
+<div class="cookie-bar" data-cookie-bar hidden>
+    <div class="cookie-bar__inner">
+        <p class="cookie-bar__text">
+            Ta strona używa plików cookies niezbędnych do działania serwisu.
+            Szczegóły znajdziesz w
+            <a href="/dokumenty/polityka-prywatnosci/">Polityce prywatności</a>.
+        </p>
+        <button type="button" class="cookie-bar__accept" data-cookie-accept>Akceptuję</button>
+    </div>
+</div>
+<script src="{% static 'theme/js/cookie-consent.js' %}?v=20261204a"></script>

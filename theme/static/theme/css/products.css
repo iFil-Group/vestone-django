@@ -767,7 +767,7 @@
 }
 
 .product-detail__color-link {
-    color: inherit;
+    color: var(--vestone-link, var(--vestone-red, #e11946));
     text-decoration: underline;
     text-underline-offset: 0.18em;
     cursor: pointer;
@@ -775,7 +775,7 @@
 
 .product-detail__color-link:hover,
 .product-detail__color-link:focus-visible {
-    color: var(--vestone-red, #e11946);
+    color: var(--vestone-red-dark, #b81438);
 }
 
 .product-colors__item.is-target {

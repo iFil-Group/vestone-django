@@ -25,6 +25,7 @@ from cms.models import (
     ProductTechPack,
     ProductTechRow,
     PromotionSlide,
+    SalesPoint,
     Tip,
     TipGalleryImage,
     DownloadCategory,
@@ -39,6 +40,7 @@ from cms.services import (
     get_product,
     get_promotion_slides,
     get_related_products,
+    get_sales_points,
     resolve_product,
     get_surface_color,
     get_surface_groups,
@@ -370,3 +372,46 @@ class JobApplicationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(JobApplication.objects.filter(email="e2e@example.com").exists())
         self.assertEqual(len(mail.outbox), 1)
+
+
+@override_settings(SITE_ACCESS_ENABLED=False)
+class SalesPointSortTests(TestCase):
+    def test_sort_is_case_insensitive(self):
+        SalesPoint.objects.create(
+            name="Beta Market",
+            sort_name="Beta Market",
+            address="Ulica 1",
+            is_active=True,
+        )
+        SalesPoint.objects.create(
+            name="alfa bruki",
+            sort_name="alfa bruki",
+            address="Ulica 2",
+            is_active=True,
+        )
+        names = [point["name"] for point in get_sales_points()]
+        self.assertEqual(names, ["alfa bruki", "Beta Market"])
+
+
+@override_settings(SITE_ACCESS_ENABLED=False)
+class SingleProductCategoryTests(TestCase):
+    def test_category_with_one_product_redirects_to_product(self):
+        group = ProductGroup.objects.create(
+            title="Piasek test", slug="piasek-test", is_active=True
+        )
+        Product.objects.create(
+            group=group, title="Piasek", slug="piasek", is_active=True
+        )
+        response = self.client.get("/produkty/piasek-test/")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/produkty/piasek-test/piasek/")
+
+
+@override_settings(SITE_ACCESS_ENABLED=False)
+class CookieBarTests(TestCase):
+    def test_cookie_bar_is_rendered_with_privacy_link(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-cookie-bar")
+        self.assertContains(response, "/dokumenty/polityka-prywatnosci/")
+        self.assertContains(response, "Akceptuję")

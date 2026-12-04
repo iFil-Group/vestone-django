@@ -6,22 +6,40 @@
         return;
     }
 
+    var searchForm = root.querySelector("[data-media-search-form]");
     var search = root.querySelector("[data-media-search]");
+    var empty = root.querySelector("[data-media-empty]");
     var cards = Array.prototype.slice.call(root.querySelectorAll("[data-media-card]"));
 
     function applySearch() {
         var query = search ? search.value.trim().toLowerCase() : "";
+        var visible = 0;
         cards.forEach(function (card) {
             if (card.classList.contains("is-removed")) {
                 return;
             }
             var haystack = (card.getAttribute("data-media-name") || "").toLowerCase();
-            card.hidden = Boolean(query) && haystack.indexOf(query) === -1;
+            var match = !query || haystack.indexOf(query) !== -1;
+            card.hidden = !match;
+            if (match) {
+                visible += 1;
+            }
+        });
+        if (empty) {
+            empty.hidden = visible > 0;
+        }
+    }
+
+    if (searchForm) {
+        searchForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            applySearch();
         });
     }
 
     if (search) {
         search.addEventListener("input", applySearch);
+        search.addEventListener("search", applySearch);
     }
 
     root.querySelectorAll("[data-media-delete]").forEach(function (form) {
@@ -46,6 +64,7 @@
                         card.classList.add("is-removed");
                         card.hidden = true;
                     }
+                    applySearch();
                 })
                 .catch(function () {
                     window.alert("Nie udało się usunąć pliku. Odśwież stronę i spróbuj ponownie.");

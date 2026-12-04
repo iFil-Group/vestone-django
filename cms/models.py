@@ -1,6 +1,7 @@
 import re
 
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.html import strip_tags
 from django.utils.text import slugify
 
@@ -281,7 +282,7 @@ class SalesPoint(models.Model):
     is_active = models.BooleanField("Aktywny", default=True)
 
     class Meta:
-        ordering = ["sort_name", "name"]
+        ordering = [Lower("sort_name"), Lower("name")]
         verbose_name = "Punkt sprzedaży"
         verbose_name_plural = "Punkty sprzedaży"
 

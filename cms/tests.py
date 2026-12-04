@@ -12,6 +12,7 @@ from .forms import (
     HeroSlideForm,
     ProductForm,
     ProductGalleryFormSet,
+    ProductGroupForm,
     ProductPinFormSet,
     PromotionSlideForm,
     SurfaceColorEntryFormSet,
@@ -30,6 +31,7 @@ from .models import (
     Tip,
 )
 from .services import get_hero_slides, get_promotion_slides, promotion_text_lines, unseen_floating_promotions
+from .views import _media_library_sort_key
 from .widgets import RichTextWidget
 
 
@@ -436,6 +438,27 @@ class SurfaceColorEntryFormSetTests(TestCase):
         self.assertEqual(item.entries.count(), 1)
         entry.refresh_from_db()
         self.assertEqual(entry.url, "/produkty/kostka-brukowa/cortina/")
+
+
+class ProductGroupHelpTests(TestCase):
+    def test_image_help_explains_single_product_shortcut(self):
+        form = ProductGroupForm()
+        self.assertIn("Piasek fugowy", form.fields["image"].help_text)
+        self.assertIn("nie trzeba nic zaznaczać", form.fields["image"].help_text.lower())
+
+
+class MediaLibrarySortTests(TestCase):
+    def test_sorts_by_basename_case_insensitive_ignoring_extension(self):
+        files = [
+            {"basename": "Zestaw.pdf"},
+            {"basename": "alfa.ZIP"},
+            {"basename": "Beta.jpg"},
+        ]
+        files.sort(key=_media_library_sort_key)
+        self.assertEqual(
+            [item["basename"] for item in files],
+            ["alfa.ZIP", "Beta.jpg", "Zestaw.pdf"],
+        )
 
 
 class SeedTipsTests(TestCase):

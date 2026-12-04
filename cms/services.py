@@ -1,6 +1,7 @@
 import re
 
 from django.conf import settings
+from django.db.models.functions import Lower
 from django.utils.formats import date_format
 from django.utils.html import strip_tags
 from django.utils.text import slugify
@@ -303,7 +304,9 @@ def _sales_point_route_url(point):
 def get_sales_points():
     from cms.models import SalesPoint
 
-    points = SalesPoint.objects.filter(is_active=True).order_by("sort_name", "name")
+    points = SalesPoint.objects.filter(is_active=True).order_by(
+        Lower("sort_name"), Lower("name")
+    )
     payload = []
     for point in points:
         emails = parse_sales_point_emails(point.email)

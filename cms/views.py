@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -164,6 +165,32 @@ def product_group_edit(request, pk=None):
         form.save()
         messages.success(request, "Grupa produktów została zapisana.")
         return redirect(categories_url)
+    product_count = (
+        instance.products.filter(is_active=True).count() if instance else 0
+    )
+    if instance is None:
+        form_intro = (
+            "Gdy w kategorii jest dokładnie jeden aktywny produkt, kliknięcie "
+            "zdjęcia kategorii otwiera od razu kartę produktu (jak Piasek fugowy). "
+            "Nie trzeba nic zaznaczać — wystarczy kategoria i jeden produkt."
+        )
+    elif product_count == 1:
+        form_intro = (
+            "Ta kategoria ma 1 aktywny produkt — kliknięcie zdjęcia kategorii "
+            "otwiera od razu kartę produktu (jak Piasek fugowy). Nie trzeba nic zaznaczać."
+        )
+    elif product_count == 0:
+        form_intro = (
+            "Gdy dodasz dokładnie jeden aktywny produkt do tej kategorii, "
+            "kliknięcie zdjęcia kategorii otworzy od razu kartę produktu. "
+            "Nie trzeba nic zaznaczać."
+        )
+    else:
+        form_intro = (
+            f"W kategorii jest {product_count} produktów, więc zdjęcie otwiera listing. "
+            "Gdy zostanie tylko 1 aktywny produkt, klik otworzy od razu kartę — "
+            "jak przy Piasku fugowym. Nie trzeba nic zaznaczać."
+        )
     return render(
         request,
         "cms/form.html",
@@ -172,6 +199,7 @@ def product_group_edit(request, pk=None):
             "Edycja grupy produktów" if instance else "Nowa grupa produktów",
             form=form,
             back_url=categories_url,
+            form_intro=form_intro,
         ),
     )
 
@@ -835,7 +863,7 @@ def page_index(request):
         "sort_order", "label"
     )
     hero_slides = HeroSlide.objects.order_by("sort_order")
-    sales_points = SalesPoint.objects.order_by("name")
+    sales_points = SalesPoint.objects.order_by(Lower("sort_name"), Lower("name"))
     settings_form = SiteSettingsForm(request.POST or None, instance=SiteSettings.load())
     if request.method == "POST" and settings_form.is_valid():
         settings_form.save()
@@ -1077,7 +1105,7 @@ def sales_point_list(request):
         "cms/list.html",
         _panel_context(
             "sales-points", "Punkty sprzedaży",
-            items=SalesPoint.objects.all().order_by("name"),
+            items=SalesPoint.objects.all().order_by(Lower("sort_name"), Lower("name")),
             add_url=reverse("cms_sales_point_add"),
             edit_url_name="cms_sales_point_edit",
             delete_model="sales-point",
@@ -1182,6 +1210,12 @@ def _media_library_kind(filename):
     return "file"
 
 
+def _media_library_sort_key(item):
+    import os
+
+    return os.path.splitext(item.get("basename") or "")[0].casefold()
+
+
 @login_required
 def media_library(request):
     import os
@@ -1206,7 +1240,7 @@ def media_library(request):
                         "kind": _media_library_kind(name),
                     }
                 )
-    files.sort(key=lambda item: item["path"].lower())
+    files.sort(key=_media_library_sort_key)
 
     if request.method == "POST":
         from django.http import JsonResponse

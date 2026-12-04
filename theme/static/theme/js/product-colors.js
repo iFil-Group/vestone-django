@@ -15,9 +15,6 @@
 
     document.querySelectorAll("[data-color-jump]").forEach(function (link) {
         var id = link.getAttribute("data-color-jump");
-        link.addEventListener("mouseenter", function () {
-            jumpToColor(id);
-        });
         link.addEventListener("click", function (event) {
             event.preventDefault();
             jumpToColor(id);
