@@ -325,8 +325,8 @@ def get_sales_points():
             "website_url": point.website_url,
             "website_href": _website_href(point.website_url),
             "offer_type": point.offer_type,
-            "lat": float(point.latitude) if point.latitude is not None else None,
-            "lng": float(point.longitude) if point.longitude is not None else None,
+            "lat": format(point.latitude, "f") if point.latitude is not None else "",
+            "lng": format(point.longitude, "f") if point.longitude is not None else "",
             "pin": "img/pin-red.png" if point.offer_type == SalesPoint.OFFER_MUSSO else "img/pin-grey.png",
             "route_url": _sales_point_route_url(point),
         }

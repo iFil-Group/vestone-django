@@ -331,6 +331,26 @@ class WhereToBuyFiltersTests(TestCase):
         self.assertNotContains(response, "page-hero")
 
 
+@override_settings(SITE_ACCESS_ENABLED=False, LANGUAGE_CODE="pl")
+class WhereToBuyMapCoordTests(TestCase):
+    def test_coordinates_keep_dot_decimal_in_html(self):
+        SalesPoint.objects.create(
+            name="A.K. KONESER",
+            address="ul. Testowa 1",
+            city="Koło",
+            latitude="52.180430",
+            longitude="18.634240",
+            is_active=True,
+        )
+        payload = get_sales_points()[0]
+        self.assertEqual(payload["lat"], "52.180430")
+        self.assertEqual(payload["lng"], "18.634240")
+        response = self.client.get("/gdzie-kupic/")
+        self.assertContains(response, 'data-lat="52.180430"')
+        self.assertContains(response, 'data-lng="18.634240"')
+        self.assertNotContains(response, 'data-lat="52,')
+
+
 @override_settings(SITE_ACCESS_ENABLED=False)
 class ProductContactSectionTests(TestCase):
     def test_product_page_has_homepage_map_and_footer_contact(self):

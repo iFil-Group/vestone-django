@@ -78,6 +78,11 @@
         markers = [];
     }
 
+    function parseCoord(value) {
+        if (!value) return NaN;
+        return parseFloat(String(value).trim().replace(",", "."));
+    }
+
     function pinIcon(url) {
         return window.L.icon({
             iconUrl: url,
@@ -98,8 +103,8 @@
             point.hidden = !show;
             if (!show) return;
             visible.push(point);
-            var lat = parseFloat(point.getAttribute("data-lat"));
-            var lng = parseFloat(point.getAttribute("data-lng"));
+            var lat = parseCoord(point.getAttribute("data-lat"));
+            var lng = parseCoord(point.getAttribute("data-lng"));
             if (!map || isNaN(lat) || isNaN(lng)) return;
             var marker = window.L.marker([lat, lng], {
                 icon: pinIcon(point.getAttribute("data-pin")),
