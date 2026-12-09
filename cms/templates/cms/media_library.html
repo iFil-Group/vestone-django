@@ -7,15 +7,27 @@
         <div>
             <h2 class="cms-section__title">Biblioteka plików</h2>
             <p class="cms-section__intro">
-                Pliki wgrane na serwer ({{ files|length }}). Usunięcie kasuje plik z dysku — upewnij się, że nie jest używany w CMS.
+                Pliki wgrane na serwer ({{ files|length }}).
+                Szukaj po nazwie — działa po każdej literze i po Enter.
+                Lista jest alfabetyczna (A–Z, bez rozróżniania wielkości liter i typu pliku).
+                Usunięcie kasuje plik z dysku — upewnij się, że nie jest używany w CMS.
             </p>
         </div>
         {% if files %}
-        <form class="cms-field cms-media-library__search" data-media-search-form>
-            <label>
+        <form class="cms-media-library__search-form" method="get" data-media-search-form>
+            <label class="cms-field cms-media-library__search">
                 <span class="visually-hidden">Szukaj po nazwie</span>
-                <input type="search" class="cms-input" data-media-search placeholder="Szukaj po nazwie…" autocomplete="off">
+                <input
+                    type="search"
+                    name="q"
+                    class="cms-input"
+                    data-media-search
+                    placeholder="Szukaj po nazwie…"
+                    value="{{ media_query|default:'' }}"
+                    autocomplete="off"
+                >
             </label>
+            <button type="submit" class="cms-btn cms-btn--primary">Szukaj</button>
         </form>
         {% endif %}
     </div>
@@ -59,5 +71,5 @@
 {% endblock %}
 
 {% block panel_scripts %}
-<script src="{% static 'theme/js/cms-media-library.js' %}?v=20261204a" defer></script>
+<script src="{% static 'theme/js/cms-media-library.js' %}?v=20261209a" defer></script>
 {% endblock %}

@@ -385,7 +385,8 @@ def get_product_groups():
         for group in groups:
             products = list(group.products.all())
             href = f"/produkty/{group.slug}/"
-            if len(products) == 1:
+            opens_product = bool(group.open_single_product) and len(products) == 1
+            if opens_product:
                 href = f"/produkty/{group.slug}/{products[0].slug}/"
             catalog.append(
                 {
@@ -394,6 +395,7 @@ def get_product_groups():
                     "image": _image_url(group.image, placeholder),
                     "href": href,
                     "product_count": len(products),
+                    "open_single_product": bool(group.open_single_product),
                 }
             )
         return catalog
@@ -405,6 +407,7 @@ def get_product_groups():
             "image": placeholder,
             "href": f"/produkty/{group['slug']}/",
             "product_count": 0,
+            "open_single_product": True,
         }
         for group in PRODUCT_GROUPS
     ]

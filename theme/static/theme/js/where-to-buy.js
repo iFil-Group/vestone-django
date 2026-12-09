@@ -19,11 +19,11 @@
     var map = null;
     if (typeof window.L !== "undefined") {
         map = window.L.map(mapEl, { scrollWheelZoom: false }).setView([52.0, 19.2], 6);
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            subdomains: ["a", "b", "c"],
+        window.L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+            subdomains: "abcd",
             maxZoom: 19,
             attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>',
+                '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" rel="noopener">CARTO</a>',
         }).addTo(map);
     } else if (mapHint) {
         mapHint.hidden = false;
@@ -79,9 +79,9 @@
     function pinIcon(url) {
         return window.L.icon({
             iconUrl: url,
-            iconSize: [28, 36],
-            iconAnchor: [14, 36],
-            popupAnchor: [0, -30],
+            iconSize: [34, 44],
+            iconAnchor: [17, 44],
+            popupAnchor: [0, -36],
         });
     }
 

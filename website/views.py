@@ -149,7 +149,7 @@ def product_category(request, category_slug):
         raise Http404
 
     products = category_products(category_slug)
-    if len(products) == 1:
+    if len(products) == 1 and category.get("open_single_product", True):
         return redirect(
             "product_detail",
             category_slug=category_slug,

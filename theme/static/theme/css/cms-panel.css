@@ -1198,6 +1198,23 @@ button.cms-row-action {
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
+.cms-media-library__card[hidden],
+.cms-media-library__card.is-hidden,
+.cms-media-library__card.is-removed {
+    display: none !important;
+}
+
+.cms-media-library__search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cms-media-library__search-form .cms-input {
+    min-width: min(16rem, 100%);
+}
+
 .cms-media-library__card:hover {
     border-color: rgba(55, 70, 80, 0.28);
     box-shadow: 0 6px 18px rgba(26, 31, 36, 0.08);

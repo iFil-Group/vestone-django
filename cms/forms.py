@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.forms import AuthenticationForm
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
 from .models import (
@@ -426,17 +427,27 @@ class ReviewForm(StyledModelForm):
 class ProductGroupForm(StyledModelForm):
     class Meta:
         model = ProductGroup
-        fields = ("title", "slug", "image", "sort_order", "is_active")
+        fields = (
+            "title",
+            "slug",
+            "image",
+            "open_single_product",
+            "sort_order",
+            "is_active",
+        )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["image"].label = "Zdjęcie kategorii"
         self.fields["image"].help_text = (
-            "Kafelek na stronie /produkty/ oraz w sekcji produktów na stronie głównej. "
-            "Gdy w kategorii jest tylko 1 aktywny produkt, klik w zdjęcie otwiera od razu "
-            "kartę produktu (jak Piasek fugowy) — nie trzeba nic zaznaczać."
+            "Kafelek na stronie /produkty/ oraz w sekcji produktów na stronie głównej."
         )
         self.fields["image"].widget.attrs.setdefault("accept", "image/*")
+        self.fields["open_single_product"].help_text = (
+            "Jak Piasek fugowy / Beton towarowy: zaznacz Tak, dodaj zdjęcie kategorii "
+            "i dokładnie jeden aktywny produkt. Kliknięcie zdjęcia na /produkty/ otworzy "
+            "od razu kartę produktu. Przy dwóch i więcej produktach zawsze widać listę."
+        )
 
 
 class ProductsCtaForm(StyledModelForm):
@@ -482,9 +493,12 @@ class ProductForm(StyledModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["group"].queryset = ProductGroup.objects.all().order_by("sort_order", "title")
+        self.fields["group"].queryset = ProductGroup.objects.filter(
+            Q(is_active=True) | Q(pk=self.instance.group_id or 0)
+        ).order_by("sort_order", "title")
         self.fields["group"].help_text = (
-            "Produkt należy do jednej kategorii. Tu zmieniasz, gdzie widać go na stronie."
+            "Produkt należy do jednej kategorii. Niepotrzebną kategorię (np. testową) "
+            "usuniesz w Produkty → zakładka Kategorie (przycisk Usuń)."
         )
         self.fields["image"].widget.attrs.setdefault("accept", "image/*")
         self.fields["related_products"].queryset = Product.objects.exclude(

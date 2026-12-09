@@ -406,6 +406,19 @@ class SingleProductCategoryTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/produkty/piasek-test/piasek/")
 
+    def test_disabled_shortcut_keeps_category_listing(self):
+        group = ProductGroup.objects.create(
+            title="Piasek test",
+            slug="piasek-off",
+            is_active=True,
+            open_single_product=False,
+        )
+        Product.objects.create(
+            group=group, title="Piasek", slug="piasek", is_active=True
+        )
+        response = self.client.get("/produkty/piasek-off/")
+        self.assertEqual(response.status_code, 200)
+
 
 @override_settings(SITE_ACCESS_ENABLED=False)
 class CookieBarTests(TestCase):

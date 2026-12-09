@@ -28,14 +28,20 @@
 {% if active_tab == 'kategorie' %}
 <section class="cms-section">
     <h2 class="cms-section__title">Kategorie produktów</h2>
-    <p class="cms-section__intro">Zdjęcie kategorii pojawia się na <a href="/produkty/" target="_blank" rel="noopener">/produkty/</a>. Edytuj grupę, aby wgrać lub zmienić obraz. Gdy w kategorii jest tylko jeden aktywny produkt, klik w zdjęcie otwiera od razu kartę produktu (jak Piasek fugowy) — nie trzeba nic zaznaczać w CMS.</p>
+    <p class="cms-section__intro">
+        Zdjęcie kategorii pojawia się na <a href="/produkty/" target="_blank" rel="noopener">/produkty/</a>.
+        Niepotrzebną kategorię (np. testową) kasujesz przyciskiem <strong>Usuń</strong>.
+        Żeby klik w zdjęcie otwierał od razu kartę produktu jak Piasek fugowy: edytuj kategorię,
+        włącz „Otwieraj od razu kartę produktu” i zostaw w niej jeden aktywny produkt.
+    </p>
     <div class="cms-table-wrap">
         <table class="cms-table">
             <thead>
                 <tr>
                     <th>Zdjęcie</th>
                     <th>Nazwa</th>
-                    <th>Slug</th>
+                    <th>Produkty</th>
+                    <th>Klik w zdjęcie</th>
                     <th>Kolejność</th>
                     <th></th>
                 </tr>
@@ -51,7 +57,14 @@
                         {% endif %}
                     </td>
                     <td>{{ group.title }}</td>
-                    <td>{{ group.slug }}</td>
+                    <td>{{ group.product_count }}</td>
+                    <td>
+                        {% if group.open_single_product and group.product_count == 1 %}
+                        Karta produktu
+                        {% else %}
+                        Lista
+                        {% endif %}
+                    </td>
                     <td>{{ group.sort_order }}</td>
                     <td class="cms-table__actions">
                         {% url 'cms_product_group_edit' group.pk as row_edit_url %}
@@ -60,7 +73,7 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4" class="cms-table__empty">Brak grup.</td></tr>
+                <tr><td colspan="6" class="cms-table__empty">Brak grup.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

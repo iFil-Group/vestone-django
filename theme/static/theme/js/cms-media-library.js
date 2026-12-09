@@ -21,6 +21,7 @@
             var haystack = (card.getAttribute("data-media-name") || "").toLowerCase();
             var match = !query || haystack.indexOf(query) !== -1;
             card.hidden = !match;
+            card.classList.toggle("is-hidden", !match);
             if (match) {
                 visible += 1;
             }
@@ -40,7 +41,15 @@
     if (search) {
         search.addEventListener("input", applySearch);
         search.addEventListener("search", applySearch);
+        search.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                applySearch();
+            }
+        });
     }
+
+    applySearch();
 
     root.querySelectorAll("[data-media-delete]").forEach(function (form) {
         form.addEventListener("submit", function (event) {
@@ -61,7 +70,7 @@
                     }
                     var card = form.closest("[data-media-card]");
                     if (card) {
-                        card.classList.add("is-removed");
+                        card.classList.add("is-removed", "is-hidden");
                         card.hidden = true;
                     }
                     applySearch();

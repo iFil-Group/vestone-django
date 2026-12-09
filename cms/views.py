@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db.models import Count
 from django.db.models.functions import Lower
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -116,7 +117,9 @@ def dashboard(request):
 @login_required
 def product_list(request):
     items = Product.objects.select_related("group").order_by("group__title", "sort_order", "title")
-    groups = ProductGroup.objects.order_by("sort_order", "title")
+    groups = ProductGroup.objects.annotate(product_count=Count("products")).order_by(
+        "sort_order", "title"
+    )
     active_tab = request.GET.get("tab", "produkty")
     if active_tab not in {"produkty", "kategorie"}:
         active_tab = "produkty"
@@ -170,26 +173,23 @@ def product_group_edit(request, pk=None):
     )
     if instance is None:
         form_intro = (
-            "Gdy w kategorii jest dokładnie jeden aktywny produkt, kliknięcie "
-            "zdjęcia kategorii otwiera od razu kartę produktu (jak Piasek fugowy). "
-            "Nie trzeba nic zaznaczać — wystarczy kategoria i jeden produkt."
+            "Żeby kategoria działała jak Piasek fugowy: włącz „Otwieraj od razu kartę produktu”, "
+            "wgraj zdjęcie kategorii i dodaj dokładnie jeden aktywny produkt."
         )
     elif product_count == 1:
         form_intro = (
-            "Ta kategoria ma 1 aktywny produkt — kliknięcie zdjęcia kategorii "
-            "otwiera od razu kartę produktu (jak Piasek fugowy). Nie trzeba nic zaznaczać."
+            "Ta kategoria ma 1 aktywny produkt. Przy włączonej opcji „Otwieraj od razu kartę produktu” "
+            "kliknięcie zdjęcia kategorii otwiera kartę (jak Piasek fugowy)."
         )
     elif product_count == 0:
         form_intro = (
-            "Gdy dodasz dokładnie jeden aktywny produkt do tej kategorii, "
-            "kliknięcie zdjęcia kategorii otworzy od razu kartę produktu. "
-            "Nie trzeba nic zaznaczać."
+            "Dodaj dokładnie jeden aktywny produkt i zostaw włączone „Otwieraj od razu kartę produktu”, "
+            "żeby klik w zdjęcie kategorii otwierał kartę."
         )
     else:
         form_intro = (
-            f"W kategorii jest {product_count} produktów, więc zdjęcie otwiera listing. "
-            "Gdy zostanie tylko 1 aktywny produkt, klik otworzy od razu kartę — "
-            "jak przy Piasku fugowym. Nie trzeba nic zaznaczać."
+            f"W kategorii jest {product_count} produktów, więc zdjęcie otwiera listę. "
+            "Opcja „Otwieraj od razu kartę produktu” zadziała, gdy zostanie tylko 1 aktywny produkt."
         )
     return render(
         request,
@@ -1213,7 +1213,16 @@ def _media_library_kind(filename):
 def _media_library_sort_key(item):
     import os
 
-    return os.path.splitext(item.get("basename") or "")[0].casefold()
+    stem = os.path.splitext(item.get("basename") or "")[0].casefold()
+    return (stem, (item.get("basename") or "").casefold())
+
+
+def _media_library_matches(item, query):
+    if not query:
+        return True
+    needle = query.casefold()
+    haystack = f"{item.get('basename') or ''} {item.get('path') or ''}".casefold()
+    return needle in haystack
 
 
 @login_required
@@ -1241,6 +1250,7 @@ def media_library(request):
                     }
                 )
     files.sort(key=_media_library_sort_key)
+    query = (request.GET.get("q") or "").strip()
 
     if request.method == "POST":
         from django.http import JsonResponse
@@ -1260,7 +1270,12 @@ def media_library(request):
     return render(
         request,
         "cms/media_library.html",
-        _panel_context("media", "Biblioteka plików", files=files),
+        _panel_context(
+            "media",
+            "Biblioteka plików",
+            files=files,
+            media_query=query,
+        ),
     )
 
 

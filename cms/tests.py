@@ -31,11 +31,18 @@ from .models import (
     Tip,
 )
 from .services import get_hero_slides, get_promotion_slides, promotion_text_lines, unseen_floating_promotions
-from .views import _media_library_sort_key
+from .views import _media_library_matches, _media_library_sort_key
 from .widgets import RichTextWidget
 
 
 class ProductGroupAssignmentTests(TestCase):
+    def test_inactive_category_is_hidden_from_new_product_form(self):
+        ProductGroup.objects.create(title="Aktywna", slug="aktywna", is_active=True)
+        ProductGroup.objects.create(title="grupa 8", slug="grupa-8", is_active=False)
+        titles = list(ProductForm().fields["group"].queryset.values_list("title", flat=True))
+        self.assertIn("Aktywna", titles)
+        self.assertNotIn("grupa 8", titles)
+
     def test_product_can_be_moved_to_another_group(self):
         first = ProductGroup.objects.create(title="Pierwsza", slug="pierwsza")
         second = ProductGroup.objects.create(title="Druga", slug="druga")
@@ -441,10 +448,10 @@ class SurfaceColorEntryFormSetTests(TestCase):
 
 
 class ProductGroupHelpTests(TestCase):
-    def test_image_help_explains_single_product_shortcut(self):
+    def test_form_has_open_single_product_toggle(self):
         form = ProductGroupForm()
-        self.assertIn("Piasek fugowy", form.fields["image"].help_text)
-        self.assertIn("nie trzeba nic zaznaczać", form.fields["image"].help_text.lower())
+        self.assertIn("open_single_product", form.fields)
+        self.assertIn("Piasek fugowy", form.fields["open_single_product"].help_text)
 
 
 class MediaLibrarySortTests(TestCase):
@@ -459,6 +466,11 @@ class MediaLibrarySortTests(TestCase):
             [item["basename"] for item in files],
             ["alfa.ZIP", "Beta.jpg", "Zestaw.pdf"],
         )
+
+    def test_search_matches_name_regardless_of_case(self):
+        item = {"basename": "MUSSO-katalog.PDF", "path": "cms/downloads/MUSSO-katalog.PDF"}
+        self.assertTrue(_media_library_matches(item, "musso"))
+        self.assertFalse(_media_library_matches(item, "cento"))
 
 
 class SeedTipsTests(TestCase):

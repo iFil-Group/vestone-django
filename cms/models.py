@@ -337,6 +337,15 @@ class ProductGroup(models.Model):
     slug = models.SlugField("Slug", max_length=80, unique=True)
     title = models.CharField("Nazwa", max_length=200)
     image = models.ImageField("Obraz", upload_to="cms/products/groups/", blank=True)
+    open_single_product = models.BooleanField(
+        "Otwieraj od razu kartę produktu",
+        default=True,
+        help_text=(
+            "Zaznacz, jeśli kategoria ma działać jak Piasek fugowy: po kliknięciu "
+            "zdjęcia kategorii otwiera się karta produktu (gdy w kategorii jest "
+            "dokładnie jeden aktywny produkt)."
+        ),
+    )
     sort_order = models.PositiveIntegerField("Kolejność", default=0)
     is_active = models.BooleanField("Aktywny", default=True)
 
