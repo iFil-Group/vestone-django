@@ -23,7 +23,7 @@
 
     <div class="cms-file__dropzone{% if widget.is_initial %} is-hidden{% endif %}" data-cms-file-dropzone data-cms-file-trigger>
         <span class="cms-file__drop-title" data-cms-file-name>{% if widget.is_initial %}Upuść nowy plik lub kliknij{% else %}Przeciągnij plik lub kliknij{% endif %}</span>
-        <span class="cms-file__drop-hint">JPG, PNG, WEBP</span>
+        <span class="cms-file__drop-hint">{{ widget.attrs.data_hint|default:"JPG, PNG, WEBP, PDF, ZIP" }}</span>
         <img class="cms-file__preview cms-file__preview--pending" data-cms-file-preview hidden alt="">
     </div>
 

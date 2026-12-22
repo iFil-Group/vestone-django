@@ -6,7 +6,7 @@
     <a href="{{ back_url }}" class="cms-btn cms-btn--ghost">Wróć</a>
 </div>
 
-<form method="post" enctype="multipart/form-data" class="cms-form">
+<form method="post" enctype="multipart/form-data" class="cms-form" novalidate>
     {% csrf_token %}
     {% if form.errors or entry_formset.non_form_errors or entry_formset.is_bound and not entry_formset.is_valid %}
     <div class="cms-form-errors" role="alert">

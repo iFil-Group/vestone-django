@@ -6,7 +6,7 @@
     <a href="{{ back_url }}" class="cms-btn cms-btn--ghost">Wróć</a>
 </div>
 
-<form method="post" enctype="multipart/form-data" class="cms-product-form" id="product-form" data-product-card-type="standard">
+<form method="post" enctype="multipart/form-data" class="cms-product-form" id="product-form" data-product-card-type="standard" novalidate>
     {% csrf_token %}
 
     {% if form.errors or attribute_formset.non_form_errors or pin_formset.non_form_errors or gallery_formset.non_form_errors or packshot_formset.non_form_errors or color_formset.non_form_errors or pin_formset.is_bound and not pin_formset.is_valid or gallery_formset.is_bound and not gallery_formset.is_valid or packshot_formset.is_bound and not packshot_formset.is_valid or color_formset.is_bound and not color_formset.is_valid or attribute_formset.is_bound and not attribute_formset.is_valid %}

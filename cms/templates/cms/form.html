@@ -9,8 +9,17 @@
 <p class="cms-section__intro">{{ form_intro }}</p>
 {% endif %}
 
-<form method="post" enctype="multipart/form-data" class="cms-form">
+<form method="post" enctype="multipart/form-data" class="cms-form" novalidate>
     {% csrf_token %}
+    {% if form.errors %}
+    <div class="cms-form-errors" role="alert">
+        <p class="cms-form-errors__title">Nie udało się zapisać. Sprawdź pola poniżej i kliknij Zapisz ponownie.</p>
+        {% for error in form.non_field_errors %}<p class="cms-field__error">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+            {% for error in field.errors %}<p class="cms-field__error">{{ field.label }}: {{ error }}</p>{% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
     {% for field in form %}
     {% include "cms/partials/field.html" with field=field %}
     {% endfor %}

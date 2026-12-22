@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from .forms import (
     HeroSlideForm,
+    LegalDocumentForm,
     ProductForm,
     ProductGalleryFormSet,
     ProductGroupForm,
@@ -20,6 +21,7 @@ from .forms import (
 from .models import (
     FloatingPromotion,
     HeroSlide,
+    LegalDocument,
     Product,
     ProductGalleryImage,
     ProductGroup,
@@ -32,7 +34,7 @@ from .models import (
 )
 from .services import get_hero_slides, get_promotion_slides, promotion_text_lines, unseen_floating_promotions
 from .views import _media_library_matches, _media_library_sort_key
-from .widgets import RichTextWidget
+from .widgets import CMSClearableFileInput, RichTextWidget
 
 
 class ProductGroupAssignmentTests(TestCase):
@@ -298,6 +300,66 @@ class HeroSlideDisplayTests(TestCase):
         slide = get_hero_slides()[0]
         self.assertEqual(slide["title"], "Kostka <strong>brukowa</strong>")
         self.assertTrue(slide["has_copy"])
+
+
+class LegalDocumentFormTests(TestCase):
+    def test_slug_is_filled_from_title(self):
+        form = LegalDocumentForm(
+            data={
+                "title": "Nowa polityka",
+                "slug": "",
+                "body": "<p>Treść</p>",
+                "is_active": "on",
+            }
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        document = form.save()
+        self.assertEqual(document.slug, "nowa-polityka")
+        self.assertIn("Treść", document.body)
+
+    def test_duplicate_slug_is_rejected(self):
+        LegalDocument.objects.create(title="A", slug="polityka", body="", is_active=True)
+        form = LegalDocumentForm(
+            data={"title": "B", "slug": "polityka", "body": "", "is_active": "on"}
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("slug", form.errors)
+
+    def test_hidden_file_input_is_not_html_required(self):
+        widget = CMSClearableFileInput()
+        self.assertFalse(widget.use_required_attribute(None))
+        self.assertFalse(widget.use_required_attribute("cms/hero/x.jpg"))
+
+
+class LegalDocumentViewTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user("cms-docs", "docs@test.pl", "pass")
+        self.client.force_login(user)
+
+    def test_create_without_slug_then_edit_body(self):
+        response = self.client.post(
+            reverse("cms_document_add"),
+            {"title": "Regulamin testowy", "slug": "", "body": "<p>Hello</p>", "is_active": "on"},
+        )
+        self.assertEqual(response.status_code, 302)
+        document = LegalDocument.objects.get(slug="regulamin-testowy")
+        response = self.client.post(
+            reverse("cms_document_edit", args=[document.pk]),
+            {
+                "title": "Regulamin testowy",
+                "slug": document.slug,
+                "body": "<p>Zmienione</p>",
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        document.refresh_from_db()
+        self.assertIn("Zmienione", document.body)
+
+    def test_form_has_novalidate_so_hidden_fields_cannot_block_save(self):
+        response = self.client.get(reverse("cms_document_add"))
+        self.assertContains(response, "novalidate")
+        self.assertContains(response, "Zapisz")
 
 
 class SeedCatalogProductsTests(TestCase):

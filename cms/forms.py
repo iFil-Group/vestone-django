@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.db.models import Q
 from django.forms import inlineformset_factory
+from django.utils.text import slugify
 
 from .models import (
     ContentBlock,
@@ -215,11 +216,15 @@ class HeroSlideForm(StyledModelForm):
         super().__init__(*args, **kwargs)
         self.fields["image"].widget.attrs.setdefault("accept", "image/*")
         self.fields["mobile_image"].widget.attrs.setdefault("accept", "image/*")
+        self.fields["image"].widget.attrs["data_hint"] = "JPG, PNG, WEBP"
+        self.fields["mobile_image"].widget.attrs["data_hint"] = "JPG, PNG, WEBP"
         self.fields["image"].help_text = (
-            "Zdjęcie desktop: 1920×1080 px (proporcja 16:9, kadrowanie cover)."
+            "Zdjęcie desktop: 1920×1080 px (16:9). Plik nie jest przeskalowywany — "
+            "slider wycina kadr cover w proporcji 16:9."
         )
         self.fields["mobile_image"].help_text = (
-            "Zdjęcie mobile: 768×1024 px (pion, kadrowanie cover na telefonie)."
+            "Zdjęcie mobile: 768×1024 px (pion 3:4). Osobny plik na telefon; "
+            "jeśli puste, na mobile idzie zdjęcie desktop."
         )
         self.fields["video"].widget.attrs.setdefault("accept", "video/mp4,video/webm")
         self.fields["video"].help_text = (
@@ -1194,6 +1199,11 @@ class DownloadItemForm(StyledModelForm):
         model = DownloadItem
         fields = ("category", "title", "file_number", "file", "kind", "sort_order", "is_published")
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["file"].widget.attrs["accept"] = ".pdf,.zip,application/pdf,application/zip"
+        self.fields["file"].widget.attrs["data_hint"] = "PDF lub ZIP"
+
 
 class JobOpeningForm(StyledModelForm):
     class Meta:
@@ -1216,3 +1226,29 @@ class LegalDocumentForm(StyledModelForm):
     class Meta:
         model = LegalDocument
         fields = ("title", "slug", "body", "is_active")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["slug"].required = False
+        self.fields["slug"].help_text = (
+            "Zostaw puste — uzupełni się z tytułu. Musi być unikalny."
+        )
+
+    def clean_slug(self):
+        slug = (self.cleaned_data.get("slug") or "").strip()
+        title = self.cleaned_data.get("title") or ""
+        if not slug:
+            slug = slugify(title)
+        if not slug:
+            raise forms.ValidationError("Podaj tytuł albo slug.")
+        qs = LegalDocument.objects.filter(slug=slug)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("Ten slug jest już zajęty.")
+        return slug
+
+    def clean_body(self):
+        from cms.richtext import normalize_richtext_html
+
+        return normalize_richtext_html(self.cleaned_data.get("body"))

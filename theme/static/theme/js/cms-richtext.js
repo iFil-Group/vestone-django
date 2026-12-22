@@ -235,10 +235,15 @@
 
         function sync() {
             source.value = normalizeListHtml(editor.innerHTML);
+            source.removeAttribute("required");
         }
 
         editor.addEventListener("input", sync);
-        editor.closest("form").addEventListener("submit", sync);
+        var form = editor.closest("form");
+        if (form) {
+            form.setAttribute("novalidate", "novalidate");
+            form.addEventListener("submit", sync, true);
+        }
 
         function selectionInListItem() {
             var selection = window.getSelection();

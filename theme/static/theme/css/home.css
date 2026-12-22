@@ -128,7 +128,9 @@
 
 .home-hero__track {
     position: relative;
-    min-height: clamp(26rem, 72svh, 38rem);
+    aspect-ratio: 16 / 9;
+    min-height: 22rem;
+    max-height: calc(100svh - var(--header-total, 7rem));
 }
 
 .home-hero__slide {
@@ -268,7 +270,9 @@
 
 @media (max-width: 767px) {
     .home-hero__track {
-        min-height: clamp(28rem, 78svh, 42rem);
+        aspect-ratio: 3 / 4;
+        min-height: 28rem;
+        max-height: none;
     }
 
     .home-hero__overlay {
@@ -305,7 +309,9 @@
 
 @media (min-width: 768px) {
     .home-hero__track {
-        min-height: clamp(20rem, 48vh, 32rem);
+        aspect-ratio: 16 / 9;
+        min-height: 28rem;
+        max-height: calc(100svh - var(--header-total, 7rem));
     }
 }
 
@@ -1130,7 +1136,9 @@
 
 @media (min-width:768px) {
     .home-hero__track {
-        min-height:max(38rem, calc(100svh - var(--header-total) - 3.6rem));
+        aspect-ratio: 16 / 9;
+        min-height: 28rem;
+        max-height: calc(100svh - var(--header-total, 7rem));
     }
     .home-hero__overlay {
         background: linear-gradient(180deg, rgba(26, 45, 61, 0.72) 0%, rgba(26, 45, 61, 0.22) 36%, transparent 58%);
@@ -1151,7 +1159,11 @@
 }
 
 @media (max-width:767px) {
-    .home-hero__track { min-height:39rem; }
+    .home-hero__track {
+        aspect-ratio: 3 / 4;
+        min-height: 28rem;
+        max-height: none;
+    }
     .home-hero__media {
         inset: 0;
         height: 100%;
